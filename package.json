@@ -1,0 +1,44 @@
+{
+  "name": "dsh-session-doctor",
+  "version": "0.1.0",
+  "description": "Read-only session diagnostics for DeepSeek Harness: find oversized sessions, parse multi-frame zstd logs Node cannot read out of the box, and report exactly what is damaged.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "session",
+    "zstd",
+    "diagnostics",
+    "observability"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.0 <0.3.0"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check lib/scan.mjs && node --check lib/diagnose.mjs && node --check lib/zstd-frames.mjs && node --check lib/dsh-tools-bridge.mjs",
+    "test": "node --test test/smoke.test.mjs",
+    "test:gui": "node --test gui/test/native.test.mjs"
+  }
+}
