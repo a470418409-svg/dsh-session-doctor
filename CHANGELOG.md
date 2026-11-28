@@ -28,6 +28,10 @@ A safety and correctness release. No new features; the agent-facing tool surface
 - `planSession` no longer degrades to "fold everything" when the retention-window anchor cannot be found. It returns `no_retention_anchor` and refuses — previously `keepIndex` fell back to `surface.length`, which made every node look pre-retention and could fold the recent history too.
 - Surface op detection accepts both the `'append'` string and a missing `surfaceOp` (older logs), while still treating `{ op: 'replace' }` as a replacement node. Both `inspectLog` and the retention-anchor search use the same rule.
 
+### Fixed — version assumptions
+
+- Node 24's `zstdDecompressSync` decodes **all** concatenated frames, while Node 22.x decodes only the first and silently drops the rest. The test suite asserted the 22.x behaviour as if it were universal, so the CI job on Node 24 failed with `3 !== 1`. The test now records the built-in behaviour instead of asserting it, and both READMEs state the version dependency explicitly ("Why it decodes zstd itself").
+
 ### Fixed — documentation
 
 - Default `keepTurns` is documented as 100 (was 20); it has always been 100 in code.

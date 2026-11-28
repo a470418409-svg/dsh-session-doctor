@@ -67,12 +67,16 @@ test('单帧：内置 API 和多帧解析器结果一致', () => {
   assert.equal(decodeAll(one).text, '{"a":1}\n')
 })
 
-test('多帧：内置 API 只解第一帧，本包解全部', () => {
+test('多帧：本包解出全部帧（内置 API 的行为随 Node 版本而变）', () => {
   const events = [{ n: 1 }, { n: 2 }, { n: 3 }]
   const buf = multiframe(events)
 
-  const builtin = zstdDecompressSync(buf).toString('utf8')
-  assert.equal(builtin.trim().split('\n').length, 1, '内置 API 应该只解出第一帧')
+  // Node 22.x：zstdDecompressSync 只解第一帧（静默截断）。
+  // Node 24.x：会解开全部帧。
+  // 所以只记录它，不拿它当断言——本包自己走帧边界，两种版本都得对。
+  const builtinLines = zstdDecompressSync(buf).toString('utf8').trim().split('\n').filter(Boolean).length
+  assert.ok(builtinLines >= 1 && builtinLines <= events.length,
+    `内置 API 解出 ${builtinLines} 帧，超出 1..${events.length} 的预期范围`)
 
   const { frames } = listFrames(buf)
   assert.equal(frames.length, 3)

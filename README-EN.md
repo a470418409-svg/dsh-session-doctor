@@ -204,15 +204,20 @@ Before writing, all of these must pass:
 
 ## Why it decodes zstd itself
 
-DSH logs are **multiple concatenated zstd frames**, and Node's built-in API only decodes the first one:
+DSH logs are **multiple concatenated zstd frames**, and Node's built-in `zstdDecompressSync` behaves differently across versions on such a file:
+
+- **Node 22.x**: decodes only the first frame and silently drops the rest — no error, nothing looks wrong
+- **Node 24.x**: decodes all frames
+
+So this package walks frame boundaries itself and gives the same result on both.
+
+(Measured on 22.x)
 
 ```
 file size             43,033 bytes
-zstdDecompressSync    331 bytes, 1 line     ← silently truncated, no error
+zstdDecompressSync    331 bytes, 1 line     ← first frame only, silently truncated
 this package          85,309 bytes, 21 lines ← what DSH actually sees
 ```
-
-So `lib/zstd-frames.mjs` walks frame boundaries itself using only `node:zlib`.
 
 Diagnosis decodes **frame by frame and accumulates counters** — no whole-file text retained, no re-serialization of every event. Memory is on the same order as the file, not several times it. Default decode budget is 256 MB (`config.maxDiagBytes`); beyond that it does frame-level checks only instead of trying to decompress.
 
