@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-doctor",
-  "version": "0.1.0",
-  "description": "Read-only session diagnostics for DeepSeek Harness: find oversized sessions, parse multi-frame zstd logs Node cannot read out of the box, and report exactly what is damaged.",
+  "version": "0.1.1",
+  "description": "Diagnose and fold oversized DeepSeek Harness session logs: scan sessions by size, fold early history away so an unopenable session opens again, keep every original event, and verify each write.",
   "type": "module",
   "main": "./index.js",
   "exports": {
@@ -12,6 +12,8 @@
     "index.js",
     "lib",
     "README.md",
+    "README-EN.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "keywords": [
@@ -19,13 +21,15 @@
     "dsh",
     "dsh-plugin",
     "session",
+    "session-log",
     "zstd",
     "diagnostics",
-    "observability"
+    "rescue",
+    "repair"
   ],
   "engines": {
-    "node": ">=22",
-    "dsh": ">=0.2.2-rc.0 <0.3.0"
+    "node": ">=22.15.0",
+    "dsh": ">=0.2.1-rc.0 <0.3.0"
   },
   "license": "MIT",
   "peerDependencies": {
@@ -37,8 +41,7 @@
     }
   },
   "scripts": {
-    "check": "node --check index.js && node --check lib/scan.mjs && node --check lib/diagnose.mjs && node --check lib/zstd-frames.mjs && node --check lib/dsh-tools-bridge.mjs",
-    "test": "node --test test/smoke.test.mjs",
-    "test:gui": "node --test gui/test/native.test.mjs"
+    "check": "node --check index.js && node --check lib/scan.mjs && node --check lib/diagnose.mjs && node --check lib/zstd-frames.mjs && node --check lib/fold.mjs && node --check lib/dsh-tools-bridge.mjs",
+    "test": "node --test test/smoke.test.mjs"
   }
 }

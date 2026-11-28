@@ -10,7 +10,7 @@ import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
 import { frameLength, listFrames, decodeAll, decodeLines } from '../lib/zstd-frames.mjs'
 import { listSessions, resolveSession, workspaceNames, sessionTitle, humanBytes } from '../lib/scan.mjs'
 import { diagnose, roughTokens } from '../lib/diagnose.mjs'
-import { planSession, buildTruncationEvents } from '../lib/fold.mjs'
+import { planSession, buildTruncationEvents, getSummary } from '../lib/fold.mjs'
 
 // ---------- 造数据的小工具 ----------
 
@@ -307,4 +307,42 @@ test('humanBytes 三种量级', () => {
   assert.equal(humanBytes(512), '512 B')
   assert.equal(humanBytes(2048), '2 KB')
   assert.equal(humanBytes(3 * 1024 * 1024), '3.0 MB')
+})
+
+// ---------- v0.1.1：保护性回归 ----------
+
+test('折叠：表面全是替换节点、找不到保留锚点时拒绝', () => {
+  // 模拟「最近这段全靠编辑维持」：保留窗口之后的每个节点都是替换节点。
+  // 旧代码这时会把 keepIndex 落在 surface.length，于是保留窗口也被折掉。
+  const events = turnsSession(30)
+  const anchorTurn = events.find(e => e.type === 'turn/start' && e.data.turn === 20)
+  for (const event of events) {
+    if (event.seq >= anchorTurn.seq) {
+      event.surfaceOp = { op: 'replace', startSeq: event.seq, endSeq: event.seq }
+      event.sourceEventSeqs = [event.seq - 1]
+    }
+  }
+  const result = planSession(plainSession(events), {
+    keepTurns: 10, foldRecentEdits: true, estimateEvent: costOne, events,
+  })
+  assert.equal(result.plan, null, '找不到锚点就不能出折叠方案')
+  assert.equal(result.reason, 'no_retention_anchor')
+})
+
+test('摘要保护：要盖掉旧检查点却没给 summary 就拒绝', () => {
+  assert.throws(
+    () => getSummary({ replacedCheckpoints: 2, keepFrom: 1, keepTo: 3 }, undefined),
+    /合并旧摘要必须提供/,
+  )
+})
+
+test('摘要保护：自己写了 summary 就接受，并去掉首尾空白', () => {
+  const text = getSummary({ replacedCheckpoints: 2, keepFrom: 1, keepTo: 3 }, '  我的摘要  ')
+  assert.equal(text, '我的摘要')
+})
+
+test('摘要保护：没动旧检查点时不强制要 summary', () => {
+  const text = getSummary({ replacedCheckpoints: 0, keepFrom: 1, keepTo: 3 }, undefined)
+  assert.ok(text.length > 0)
+  assert.match(text, /1–3/)
 })
