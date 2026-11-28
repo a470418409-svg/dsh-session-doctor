@@ -1,5 +1,7 @@
 # dsh-session-doctor
 
+[English](README-EN.md) · 中文
+
 一个给 **DeepSeek Harness 的 agent 自己用**的插件。会话大到打不开的时候，agent 不用装外部程序，说一句话就能查、能修。
 
 ```
