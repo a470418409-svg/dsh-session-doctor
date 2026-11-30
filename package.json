@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-doctor",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Diagnose and fold oversized DeepSeek Harness session logs: scan sessions by size, fold early history away so an unopenable session opens again, keep every original event, and verify each write.",
   "type": "module",
   "main": "./index.js",
@@ -14,7 +14,8 @@
     "README.md",
     "README-EN.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "cordis.patch.yml"
   ],
   "keywords": [
     "deepseek-harness",
@@ -43,5 +44,10 @@
   "scripts": {
     "check": "node --check index.js && node --check lib/scan.mjs && node --check lib/diagnose.mjs && node --check lib/zstd-frames.mjs && node --check lib/fold.mjs && node --check lib/dsh-tools-bridge.mjs",
     "test": "node --test test/smoke.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   }
 }
