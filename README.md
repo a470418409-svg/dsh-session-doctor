@@ -52,26 +52,39 @@ DSH 的会话日志是一个一直往后追加的 `jsonl.zstd` 文件。打开�
 
 ---
 
-## 安装（给人看）
+## 安装
 
-1. 把整个文件夹放到：
+**推荐：一条命令（bundle 形态，装完重启即挂载）**
 
 ```
-<DSH_HOME>/packages/local/dsh-session-doctor/
+dsh plugin add github:a470418409-svg/dsh-session-doctor
 ```
 
+重启 DSH 后，工具表里会出现两个 `session_doctor_*`。包内声明的 `dsh.bundle.patch` 会由 dsh 自己应用，不用手工改 profile。
+
+> npm 上同名包 `dsh-session-doctor` 是**别人的项目**（作者 imtokenxinluo），本项目暂未发布到 npm。要发就得加 scope，见下节。
+
+**兜底：手工挂载（从 npx 或本地目录装不了时用）**
+
+1. 把整个文件夹放到 `<DSH_HOME>/packages/local/dsh-session-doctor/`
 2. 在 `profiles/<名字>/cordis.patch.yml` 里挂上——**必须写全路径**，裸包名在那个目录下解析不到：
 
 ```yaml
 - insert:
     - id: dsh-session-doctor
       name: 'file:///C:/Users/<你>/.dsh/packages/local/dsh-session-doctor/index.js'
-
-- id: dsh-session-doctor
-  disabled: false
 ```
 
-3. 重启 DSH。工具表里会出现两个 `session_doctor_*`。
+3. 重启 DSH。
+
+**发布到 npm（可选，目前被同名占用）**
+
+名字冲突，必须加 scope，例如：
+
+```
+npm publish --access public   # package.json 的 name 需改成 @<你的scope>/dsh-session-doctor
+```
+
 
 **依赖**：
 
