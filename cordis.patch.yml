@@ -1,0 +1,7 @@
+# dsh-session-doctor bundle patch
+# dsh 启动时按 package.json 的 dsh.bundle.patch 读取本文件，
+# 把这一行插进 profile 的组合里；index.js 导出的
+# { name, inject: ['tools'], apply } 就是这一行的实现。
+- insert:
+    - id: dsh-session-doctor
+      name: 'dsh-session-doctor'
